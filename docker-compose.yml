@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+
+    container_name: blog-app
+
+    working_dir: /var/www
+
+    volumes:
+      - .:/var/www
+
+    ports:
+      - "8000:8000"
+
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: blog-redis
+
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:17
+
+    container_name: blog-postgres
+
+    environment:
+      POSTGRES_DB: blog
+      POSTGRES_USER: blog
+      POSTGRES_PASSWORD: secret
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
